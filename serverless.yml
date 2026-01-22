@@ -1,0 +1,75 @@
+service: cloud-library
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ap-south-1
+  stage: dev
+  environment:
+    BOOKS_TABLE: ${self:service}-books-${sls:stage}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+          Resource:
+            - Fn::GetAtt: [BooksTable, Arn]
+            - Fn::Join:
+                - '/'
+                - - Fn::GetAtt: [BooksTable, Arn]
+                  - 'index/*'
+
+functions:
+  app:
+    handler: handler.handler
+    events:
+      - http:
+          path: /
+          method: ANY
+          cors: true
+      - http:
+          path: /{proxy+}
+          method: ANY
+          cors: true
+
+resources:
+  Resources:
+    BooksTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        AttributeDefinitions:
+          - AttributeName: bookId
+            AttributeType: S
+          - AttributeName: author
+            AttributeType: S
+          - AttributeName: genre
+            AttributeType: S
+          - AttributeName: publishYear
+            AttributeType: N
+        KeySchema:
+          - AttributeName: bookId
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+        TableName: ${self:provider.environment.BOOKS_TABLE}
+        GlobalSecondaryIndexes:
+          - IndexName: AuthorIndex
+            KeySchema:
+              - AttributeName: author
+                KeyType: HASH
+              - AttributeName: publishYear
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+          - IndexName: GenreIndex
+            KeySchema:
+              - AttributeName: genre
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL

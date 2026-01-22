@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudLibrary</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Form Styling */
+        .form-group {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr 0.5fr auto;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #eef2f7;
+            border-radius: 8px;
+        }
+
+        input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #27ae60;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #219150;
+        }
+
+        /* List Styling */
+        .book-list {
+            margin-top: 20px;
+        }
+
+        .book-item {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr 0.5fr auto;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .book-item:last-child {
+            border-bottom: none;
+        }
+
+        .book-header {
+            font-weight: bold;
+            background: #2c3e50;
+            color: white;
+            border-radius: 4px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            text-decoration: none;
+            color: white;
+        }
+
+        .tag-author {
+            background-color: #3498db;
+        }
+
+        .tag-genre {
+            background-color: #9b59b6;
+        }
+
+        .filter-info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #7f8c8d;
+        }
+
+        .reset-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #2980b9;
+            text-decoration: none;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>
+            <%= message %>
+        </h1>
+
+        <% if (filterType !=='All Books' ) { %>
+            <div class="filter-info">
+                Showing results for: <strong>
+                    <%= filterType %>
+                </strong><br>
+                <a href="/" class="reset-link">← Back to All Books</a>
+            </div>
+            <% } %>
+
+                <!-- Add Book Form -->
+                <form action="add" method="POST" class="form-group">
+                    <input type="text" name="title" placeholder="Book Title" required>
+                    <input type="text" name="author" placeholder="Author" required>
+                    <input type="text" name="genre" placeholder="Genre" required>
+                    <input type="number" name="publishYear" placeholder="Year" required>
+                    <button type="submit" class="add-btn">Add Book</button>
+                </form>
+
+                <!-- Header -->
+                <div class="book-item book-header">
+                    <div>Title</div>
+                    <div>Author</div>
+                    <div>Genre</div>
+                    <div>Year</div>
+                    <div>Action</div>
+                </div>
+
+                <!-- Book List -->
+                <div class="book-list">
+                    <% if (books && books.length> 0) { %>
+                        <% books.forEach(function(book) { %>
+                            <div class="book-item">
+                                <div>
+                                    <%= book.title %>
+                                </div>
+                                <div><a href="?author=<%= encodeURIComponent(book.author) %>" class="tag tag-author">
+                                        <%= book.author %>
+                                    </a></div>
+                                <div><a href="?genre=<%= encodeURIComponent(book.genre) %>" class="tag tag-genre">
+                                        <%= book.genre %>
+                                    </a></div>
+                                <div>
+                                    <%= book.publishYear %>
+                                </div>
+                                <form action="delete" method="POST" style="margin: 0;">
+                                    <input type="hidden" name="bookId" value="<%= book.bookId %>">
+                                    <button type="submit" class="delete-btn">Delete</button>
+                                </form>
+                            </div>
+                            <% }); %>
+                                <% } else { %>
+                                    <div class="no-data">No books found. Add one above!</div>
+                                    <% } %>
+                </div>
+    </div>
+</body>
+
+</html>
